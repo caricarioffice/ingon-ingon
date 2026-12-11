@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingon Ingon - Toko Hewan Peliharaan</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="Ingon Ingon, toko jual beli hewan peliharaan dan makanannya di Surabaya.">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <div class="logo">🐾 Ingon Ingon</div>
+    <nav>
+      <a href="#beranda">Beranda</a>
+      <a href="#produk">Produk</a>
+      <a href="#tentang">Tentang</a>
+      <a href="#kontak">Kontak</a>
+      <button id="tombol-keranjang" class="tombol-keranjang">
+        🛒 Keranjang (<span id="jumlah-keranjang">0</span>)
+      </button>
+    </nav>
+  </header>
+
+    <!-- ===== SLIDER ===== -->
+  <section id="beranda" class="slider">
+    <div class="slide slide-1 aktif">
+      <div class="slide-isi">
+        <h1>Temukan Sahabat Barumu</h1>
+        <p>Jual beli hewan peliharaan, makanan, vitamin, dan aksesorisnya.</p>
+        <a href="#produk" class="tombol">Lihat Produk</a>
+      </div>
+    </div>
+
+    <div class="slide slide-2">
+      <div class="slide-isi">
+        <h2>Lengkapi Kebutuhan Si Bulu</h2>
+        <p>Makanan, vitamin, dan aksesoris pilihan untuk kucing dan anjing.</p>
+        <a href="#produk" class="tombol">Belanja Sekarang</a>
+      </div>
+    </div>
+
+    <div class="slide slide-3">
+      <div class="slide-isi">
+        <h2>Konsultasi Dulu, Belanja Kemudian</h2>
+        <p>Bingung memilih? Tanyakan langsung lewat WhatsApp.</p>
+        <a href="#kontak" class="tombol">Hubungi Kami</a>
+      </div>
+    </div>
+
+    <button id="slide-kiri" class="panah kiri">‹</button>
+    <button id="slide-kanan" class="panah kanan">›</button>
+    <div id="titik-slide" class="titik"></div>
+  </section>
+
+  <!-- ===== IKON JENIS HEWAN ===== -->
+  <section class="jenis-cepat">
+    <h2>Belanja Berdasarkan Hewan</h2>
+    <div class="daftar-jenis">
+      <div class="item-jenis" data-jenis="Kucing"><span>🐱</span><p>Kucing</p></div>
+      <div class="item-jenis" data-jenis="Anjing"><span>🐶</span><p>Anjing</p></div>
+      <div class="item-jenis" data-jenis="Sapi"><span>🐄</span><p>Sapi</p></div>
+      <div class="item-jenis" data-jenis="Kambing"><span>🐐</span><p>Kambing</p></div>
+      <div class="item-jenis" data-jenis="Iguana"><span>🦎</span><p>Iguana</p></div>
+      <div class="item-jenis" data-jenis="Kura-kura"><span>🐢</span><p>Kura-kura</p></div>
+      <div class="item-jenis" data-jenis="Burung"><span>🐦</span><p>Burung</p></div>
+      <div class="item-jenis" data-jenis="Reptil"><span>🐍</span><p>Reptil</p></div>
+      <div class="item-jenis" data-jenis="Ayam"><span>🐓</span><p>Ayam</p></div>
+      <div class="item-jenis" data-jenis="Ikan"><span>🐟</span><p>Ikan</p></div>
+      <div class="item-jenis" data-jenis="Kelinci"><span>🐰</span><p>Kelinci</p></div>
+    </div>
+  </section>
+
+  <!-- ===== PRODUK TERLARIS ===== -->
+  <section class="terlaris">
+    <h2>🔥 Produk Terlaris</h2>
+    <div class="daftar-produk" id="daftar-terlaris"></div>
+  </section>
+
+  <!-- ===== PRODUK ===== -->
+  <section id="produk" class="produk">
+    <h2>Produk Kami</h2>
+
+    <!-- Kolom pencarian -->
+    <input type="text" id="kolom-cari" class="kolom-cari"
+           placeholder="Cari hewan, makanan, vitamin, aksesoris...">
+
+    <!-- Tombol kategori -->
+    <div class="filter">
+      <button class="aktif" data-kategori="Semua">Semua</button>
+      <button data-kategori="Hewan">🐱 Hewan</button>
+      <button data-kategori="Makanan">🍖 Makanan</button>
+      <button data-kategori="Vitamin">💊 Vitamin</button>
+      <button data-kategori="Aksesoris">🎀 Aksesoris</button>
+    </div>
+
+    <!-- Menu pilihan: jenis hewan & urutan -->
+    <div class="pengaturan">
+      <label>
+        Untuk:
+                <select id="pilih-jenis">
+          <option value="Semua">Semua Hewan</option>
+          <option value="Kucing">🐱 Kucing</option>
+          <option value="Anjing">🐶 Anjing</option>
+          <option value="Sapi">🐄 Sapi</option>
+          <option value="Kambing">🐐 Kambing</option>
+          <option value="Iguana">🦎 Iguana</option>
+          <option value="Kura-kura">🐢 Kura-kura</option>
+          <option value="Burung">🐦 Burung</option>
+          <option value="Reptil">🐍 Reptil</option>
+          <option value="Ayam">🐓 Ayam</option>
+          <option value="Ikan">🐟 Ikan</option>
+          <option value="Kelinci">🐰 Kelinci</option>
+        </select>
+      </label>
+
+      <label>
+        Urutkan:
+        <select id="pilih-urutan">
+          <option value="terbaru">Terbaru</option>
+          <option value="termurah">Harga Termurah</option>
+          <option value="termahal">Harga Termahal</option>
+        </select>
+      </label>
+    </div>
+
+    <p id="info-jumlah" class="info-jumlah"></p>
+
+    <!-- Kartu produk akan dibuat otomatis oleh JavaScript -->
+    <div class="daftar-produk" id="daftar-produk"></div>
+
+    <p id="pesan-kosong" class="pesan-kosong">Produk tidak ditemukan 😿</p>
+
+      <!-- ===== KEUNGGULAN ===== -->
+  <section class="keunggulan">
+    <h2>Kenapa Belanja di Ingon Ingon?</h2>
+    <div class="daftar-unggul">
+      <div class="unggul"><span>🩺</span><h3>Hewan Sehat</h3><p>Dicek kesehatannya sebelum dijual.</p></div>
+      <div class="unggul"><span>💉</span><h3>Info Vaksin Jelas</h3><p>Status vaksin tertera di tiap hewan.</p></div>
+      <div class="unggul"><span>💬</span><h3>Konsultasi Gratis</h3><p>Tanya apa saja lewat WhatsApp.</p></div>
+      <div class="unggul"><span>🤝</span><h3>Pembelian Mudah</h3><p>Pesan lewat keranjang, selesaikan via chat.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== TENTANG ===== -->
+  <section id="tentang" class="tentang">
+    <h2>Tentang Ingon Ingon</h2>
+    <p>
+      Ingon Ingon adalah toko hewan peliharaan di Surabaya. Kami menjual hewan
+      yang sehat dan terawat, lengkap dengan makanan terbaik untuk mereka.
+    </p>
+  </section>
+
+    <!-- ===== LOKASI & JAM BUKA ===== -->
+  <section id="lokasi" class="lokasi">
+    <h2>Kunjungi Toko Kami</h2>
+    <div class="lokasi-grid">
+
+      <div class="lokasi-info">
+        <h3>📍 Alamat</h3>
+        <p id="teks-alamat">Jl. Raya Kalirungkut No. 37a, Surabaya, Jawa Timur</p>
+
+        <h3>🕒 Jam Buka</h3>
+        <p id="status-buka" class="status-buka"></p>
+        <table class="tabel-jam" id="tabel-jam"></table>
+        <a id="tombol-rute" class="tombol" href="#" target="_blank" rel="noopener">Buka di Google Maps</a>
+      </div>
+
+      <div class="lokasi-peta">
+        <iframe id="peta" title="Lokasi Ingon Ingon" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="kontak">
+    <p>📍 Surabaya, Jawa Timur</p>
+    <p>📱 <a href="https://wa.me/6285784833537" style="color:white;">WhatsApp: 0887-8483-3537</a></p>
+    <p>&copy; 2026 Ingon Ingon. Semua hak dilindungi.</p>
+  </footer>
+
+  <!-- ===== PANEL KERANJANG ===== -->
+  <div id="overlay" class="overlay"></div>
+
+  <aside id="panel-keranjang" class="panel-keranjang">
+    <div class="panel-atas">
+      <h2>Keranjang Belanja</h2>
+      <button id="tutup-keranjang" class="tutup">✕</button>
+    </div>
+
+    <div id="isi-keranjang" class="isi-keranjang"></div>
+
+    <div class="panel-bawah">
+      <p class="total">Total: <span id="total-harga">Rp 0</span></p>
+      <button id="tombol-pesan" class="tombol-pesan">Pesan via WhatsApp</button>
+    </div>
+  </aside>
+
+    <!-- ===== TOMBOL WHATSAPP MELAYANG ===== -->
+  <a id="wa-melayang" class="wa-melayang" href="#" target="_blank" title="Chat WhatsApp">💬</a>
+
+    <!-- ===== POPUP CHECKOUT ===== -->
+  <div id="modal-checkout" class="modal">
+    <div class="modal-isi kecil">
+      <button id="tutup-checkout" class="tutup-detail">✕</button>
+      <h2 class="judul-checkout">Data Pemesanan</h2>
+
+      <div id="ringkasan-checkout" class="ringkasan"></div>
+
+      <form id="form-checkout" class="form-checkout">
+        <label for="input-nama">Nama lengkap</label>
+        <input type="text" id="input-nama" name="nama" required placeholder="Contoh: Budi Santoso">
+
+        <label for="input-hp">Nomor WhatsApp</label>
+        <input type="tel" id="input-hp" name="hp" required placeholder="Contoh: 081234567890">
+
+        <p class="judul-grup">Pengiriman</p>
+        <div class="pilihan">
+          <label><input type="radio" name="pengiriman" value="Antar ke alamat" checked> 🚚 Diantar</label>
+          <label><input type="radio" name="pengiriman" value="Ambil di toko"> 🏪 Ambil di toko</label>
+        </div>
+
+        <div id="kotak-alamat">
+          <label for="input-alamat">Alamat lengkap</label>
+          <textarea id="input-alamat" name="alamat" rows="3" placeholder="Jalan, nomor, kelurahan, kota"></textarea>
+        </div>
+
+        <p class="judul-grup">Pembayaran</p>
+        <div class="pilihan">
+          <label><input type="radio" name="pembayaran" value="Transfer bank" checked> 🏦 Transfer</label>
+          <label><input type="radio" name="pembayaran" value="COD (bayar di tempat)"> 💵 COD</label>
+        </div>
+
+        <label for="input-catatan">Catatan (opsional)</label>
+        <textarea id="input-catatan" name="catatan" rows="2" placeholder="Contoh: mohon dikirim sore hari"></textarea>
+
+        <p class="catatan-kecil">
+          Ongkos kirim, ketersediaan, dan detail pembayaran akan dikonfirmasi lewat chat WhatsApp.
+        </p>
+
+        <button type="submit" class="tombol-kirim">Kirim Pesanan via WhatsApp</button>
+      </form>
+    </div>
+  </div>
+
+    <!-- ===== POPUP DETAIL PRODUK ===== -->
+  <div id="modal-detail" class="modal">
+    <div class="modal-isi">
+      <button id="tutup-detail" class="tutup-detail">✕</button>
+      <div id="isi-detail"></div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script src="js/checkout.js"></script>
+  <script src="js/navigasi.js"></script>
+  <script src="js/ikon-jenis.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/lokasi.js"></script>
+</body>
+</html> 
