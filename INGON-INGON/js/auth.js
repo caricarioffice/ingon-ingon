@@ -282,6 +282,7 @@
       '<div class="akun-info"><strong>Nama:</strong> <span id="ak-nama"></span><br>' +
       '<strong>Email:</strong> <span id="ak-email"></span><br>' +
       '<strong>Peran:</strong> <span id="ak-peran"></span></div>' +
+      '<a class="akun-kirim" id="ak-penjual" href="penjual.html" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">Halaman Penjual</a>' +
       '<button type="button" class="akun-kirim akun-keluar" id="ak-keluar">Keluar</button>';
     isi.querySelector("#ak-nama").textContent = (profil && profil.nama) || "-";
     isi.querySelector("#ak-email").textContent = (sesi && sesi.user && sesi.user.email) || "-";

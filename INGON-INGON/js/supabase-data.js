@@ -94,4 +94,4 @@ async function muatDariSupabase() {
 }
 
 // ===== 4. JALANKAN =====
-muatDariSupabase();
+if (typeof infoJumlah !== "undefined") muatDariSupabase();
