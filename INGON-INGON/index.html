@@ -24,7 +24,7 @@
     </nav>
   </header>
 
-    <!-- ===== SLIDER ===== -->
+  <!-- ===== SLIDER ===== -->
   <section id="beranda" class="slider">
     <div class="slide slide-1 aktif">
       <div class="slide-isi">
@@ -37,7 +37,7 @@
     <div class="slide slide-2">
       <div class="slide-isi">
         <h2>Lengkapi Kebutuhan Si Bulu</h2>
-        <p>Makanan, vitamin, dan aksesoris pilihan untuk semua hewan kesayangan Anda.</p>
+        <p>Makanan, vitamin, dan aksesoris pilihan untuk kucing dan anjing.</p>
         <a href="#produk" class="tombol">Belanja Sekarang</a>
       </div>
     </div>
@@ -100,7 +100,7 @@
     <div class="pengaturan">
       <label>
         Untuk:
-                <select id="pilih-jenis">
+        <select id="pilih-jenis">
           <option value="Semua">Semua Hewan</option>
           <option value="Kucing">🐱 Kucing</option>
           <option value="Anjing">🐶 Anjing</option>
@@ -132,8 +132,9 @@
     <div class="daftar-produk" id="daftar-produk"></div>
 
     <p id="pesan-kosong" class="pesan-kosong">Produk tidak ditemukan 😿</p>
+  </section>
 
-      <!-- ===== KEUNGGULAN ===== -->
+  <!-- ===== KEUNGGULAN ===== -->
   <section class="keunggulan">
     <h2>Kenapa Belanja di Ingon Ingon?</h2>
     <div class="daftar-unggul">
@@ -153,7 +154,7 @@
     </p>
   </section>
 
-    <!-- ===== LOKASI & JAM BUKA ===== -->
+  <!-- ===== LOKASI & JAM BUKA ===== -->
   <section id="lokasi" class="lokasi">
     <h2>Kunjungi Toko Kami</h2>
     <div class="lokasi-grid">
@@ -179,7 +180,8 @@
   <!-- ===== FOOTER ===== -->
   <footer id="kontak">
     <p>📍 Surabaya, Jawa Timur</p>
-    <p>📱 <a href="https://wa.me/6285784833537" style="color:white;">WhatsApp: 0887-8483-3537</a></p>
+    <p>📱 <a href="https://wa.me/6285784833537" style="color:white;">WhatsApp: 0857-8483-3537</a></p>
+    <p><a href="penjual.html" style="color:white;">Jual hewan di Ingon Ingon</a></p>
     <p>&copy; 2026 Ingon Ingon. Semua hak dilindungi.</p>
   </footer>
 
@@ -196,14 +198,14 @@
 
     <div class="panel-bawah">
       <p class="total">Total: <span id="total-harga">Rp 0</span></p>
-      <button id="tombol-pesan" class="tombol-pesan">Pesan via WhatsApp</button>
+      <button id="tombol-pesan" class="tombol-pesan">Lanjut ke Pemesanan</button>
     </div>
   </aside>
 
-    <!-- ===== TOMBOL WHATSAPP MELAYANG ===== -->
+  <!-- ===== TOMBOL WHATSAPP MELAYANG ===== -->
   <a id="wa-melayang" class="wa-melayang" href="#" target="_blank" title="Chat WhatsApp">💬</a>
 
-    <!-- ===== POPUP CHECKOUT ===== -->
+  <!-- ===== POPUP CHECKOUT ===== -->
   <div id="modal-checkout" class="modal">
     <div class="modal-isi kecil">
       <button id="tutup-checkout" class="tutup-detail">✕</button>
@@ -244,10 +246,13 @@
 
         <button type="submit" class="tombol-kirim">Kirim Pesanan via WhatsApp</button>
       </form>
+
+      <!-- Dipakai checkout.js saat keranjang berisi produk dari beberapa toko -->
+      <div id="langkah-kirim" style="display:none"></div>
     </div>
   </div>
 
-    <!-- ===== POPUP DETAIL PRODUK ===== -->
+  <!-- ===== POPUP DETAIL PRODUK ===== -->
   <div id="modal-detail" class="modal">
     <div class="modal-isi">
       <button id="tutup-detail" class="tutup-detail">✕</button>
@@ -261,6 +266,8 @@
   <script src="js/ikon-jenis.js"></script>
   <script src="js/supabase-data.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/laporan.js"></script>
+  <script src="js/ulasan.js"></script>
   <script src="js/lokasi.js"></script>
 </body>
-</html> 
+</html>
