@@ -146,24 +146,41 @@
   gaya.textContent = [
     ".btn-akun{background:#fff;color:#c2600a;border:none;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin-right:8px}",
     ".btn-akun:hover{background:#fff3e6}",
-    ".akun-latar{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}",
+    ".akun-latar{position:fixed;inset:0;background:rgba(30,20,10,.6);display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}",
     ".akun-latar.buka{display:flex}",
-    ".akun-kotak{background:#fff;color:#333;border-radius:16px;width:100%;max-width:380px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.3);position:relative;max-height:92vh;overflow:auto}",
-    ".akun-tutup{position:absolute;top:10px;right:14px;background:none;border:none;font-size:26px;cursor:pointer;color:#888}",
-    ".akun-tab{display:flex;gap:8px;margin-bottom:18px}",
-    ".akun-tab button{flex:1;padding:10px;border:none;border-bottom:3px solid #eee;background:none;font:inherit;font-weight:700;color:#888;cursor:pointer}",
-    ".akun-tab button.aktif{color:#c2600a;border-bottom-color:#ff8c1a}",
-    ".akun-kotak label{display:block;font-weight:600;margin:12px 0 4px;font-size:14px}",
-    ".akun-kotak input{width:100%;padding:11px 12px;border:1px solid #ccc;border-radius:10px;font:inherit;box-sizing:border-box}",
-    ".akun-kotak input:focus{outline:2px solid #ff8c1a;border-color:#ff8c1a}",
-    ".akun-kirim{width:100%;margin-top:18px;padding:12px;border:none;border-radius:10px;background:#ff8c1a;color:#fff;font:inherit;font-weight:700;cursor:pointer}",
+    ".akun-kotak{background:#fff;color:#2b2b2b;border-radius:22px;width:100%;max-width:400px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative;max-height:94vh;overflow:auto;font-family:inherit}",
+    ".akun-kepala{background:linear-gradient(135deg,#ff9f3a,#ff7a00);color:#fff;text-align:center;padding:26px 24px 22px;border-radius:22px 22px 0 0}",
+    ".akun-logo{font-size:34px;line-height:1;margin-bottom:6px}",
+    ".akun-judul{margin:0;font-size:22px;font-weight:800}",
+    ".akun-sub{margin:6px 0 0;font-size:14px;opacity:.95;line-height:1.5}",
+    ".akun-badan{padding:20px 24px 24px}",
+    ".akun-tutup{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);border:none;font-size:22px;line-height:1;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center}",
+    ".akun-tutup:hover{background:rgba(255,255,255,.4)}",
+    ".akun-tab{display:flex;gap:4px;background:#f3eee8;border-radius:999px;padding:4px;margin-bottom:6px}",
+    ".akun-tab button{flex:1;padding:10px;border:none;border-radius:999px;background:none;font:inherit;font-weight:700;color:#7a6a5a;cursor:pointer}",
+    ".akun-tab button.aktif{background:#fff;color:#c2600a;box-shadow:0 2px 6px rgba(0,0,0,.12)}",
+    ".akun-kotak label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px;color:#4a3d30}",
+    ".akun-kotak input{width:100%;padding:13px 14px;border:1.5px solid #ddd3c8;border-radius:12px;font:inherit;font-size:16px;box-sizing:border-box;background:#fffdfb;color:#2b2b2b}",
+    ".akun-kotak input:focus{outline:none;border-color:#ff8c1a;box-shadow:0 0 0 3px rgba(255,140,26,.2)}",
+    ".akun-sandi-wrap{position:relative}",
+    ".akun-sandi-wrap input{padding-right:52px}",
+    ".akun-mata{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:none;font-size:18px;cursor:pointer;border-radius:10px}",
+    ".akun-mata:hover{background:#f3eee8}",
+    ".akun-bantu{margin:6px 0 0;font-size:12.5px;color:#8a7a6a}",
+    ".akun-kirim{width:100%;margin-top:20px;padding:14px;border:none;border-radius:12px;background:#ff8c1a;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(255,140,26,.35)}",
+    ".akun-kirim:hover{background:#f07f0c}",
     ".akun-kirim:disabled{opacity:.6;cursor:wait}",
-    ".akun-pesan{margin-top:12px;font-size:14px;min-height:18px}",
-    ".akun-pesan.salah{color:#c62828}",
-    ".akun-pesan.baik{color:#2e7d32}",
-    ".akun-info{line-height:1.7;margin:8px 0}",
-    ".akun-keluar{background:#fff;color:#c62828;border:2px solid #c62828}",
-    "@media(max-width:600px){.btn-akun .nama-akun{display:none}.btn-akun{padding:10px 12px}}"
+    ".akun-pesan{margin-top:12px;font-size:14px;min-height:18px;line-height:1.5}",
+    ".akun-pesan.salah{color:#c62828;background:#fdecea;border-radius:10px;padding:9px 12px}",
+    ".akun-pesan.baik{color:#2e7d32;background:#eaf6ea;border-radius:10px;padding:9px 12px}",
+    ".akun-pesan:empty{padding:0;background:none}",
+    ".akun-avatar{width:68px;height:68px;border-radius:50%;background:#fff;color:#ff7a00;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;box-shadow:0 4px 12px rgba(0,0,0,.18)}",
+    ".akun-info{background:#faf6f1;border-radius:14px;padding:12px 16px;line-height:1.9;margin:0 0 4px;font-size:15px}",
+    ".akun-info strong{color:#7a6a5a;font-weight:600;display:inline-block;min-width:54px}",
+    ".akun-lencana{display:inline-block;background:#fff3e6;color:#c2600a;border-radius:999px;padding:2px 12px;font-weight:700;font-size:13px}",
+    ".akun-keluar{background:#fff;color:#c62828;border:2px solid #e8b4b0;box-shadow:none}",
+    ".akun-keluar:hover{background:#fdecea}",
+    "@media(max-width:600px){.btn-akun .nama-akun{display:none}.btn-akun{padding:10px 12px}.akun-kepala{padding:22px 18px 18px}.akun-badan{padding:16px 18px 20px}}"
   ].join("\n");
   document.head.appendChild(gaya);
 
@@ -217,18 +234,42 @@
   function tampilanForm(mode) {
     const daftarMode = mode === "daftar";
     isi.innerHTML =
+      '<div class="akun-kepala">' +
+        '<div class="akun-logo" aria-hidden="true">🐾</div>' +
+        '<h3 class="akun-judul">' + (daftarMode ? "Buat Akun Baru" : "Selamat Datang") + '</h3>' +
+        '<p class="akun-sub">' + (daftarMode
+          ? "Daftar gratis untuk memesan, melapor, dan memberi ulasan."
+          : "Masuk untuk memesan, melapor, dan memberi ulasan di Ingon Ingon.") + '</p>' +
+      '</div>' +
+      '<div class="akun-badan">' +
       '<div class="akun-tab">' +
         '<button type="button" data-mode="masuk" class="' + (daftarMode ? "" : "aktif") + '">Masuk</button>' +
         '<button type="button" data-mode="daftar" class="' + (daftarMode ? "aktif" : "") + '">Daftar</button>' +
       '</div>' +
       '<form id="akun-form" novalidate>' +
-        (daftarMode ? '<label for="akun-nama">Nama</label><input id="akun-nama" type="text" autocomplete="name" maxlength="60">' : "") +
-        '<label for="akun-email">Email</label><input id="akun-email" type="email" autocomplete="email" inputmode="email">' +
-        '<label for="akun-sandi">Password' + (daftarMode ? " (minimal 8 karakter)" : "") + '</label>' +
-        '<input id="akun-sandi" type="password" autocomplete="' + (daftarMode ? "new-password" : "current-password") + '">' +
+        (daftarMode ? '<label for="akun-nama">Nama</label><input id="akun-nama" type="text" autocomplete="name" maxlength="60" placeholder="Nama Anda">' : "") +
+        '<label for="akun-email">Email</label><input id="akun-email" type="email" autocomplete="email" inputmode="email" placeholder="contoh@email.com">' +
+        '<label for="akun-sandi">Password</label>' +
+        '<div class="akun-sandi-wrap">' +
+          '<input id="akun-sandi" type="password" autocomplete="' + (daftarMode ? "new-password" : "current-password") + '" placeholder="' + (daftarMode ? "Minimal 8 karakter" : "Password Anda") + '">' +
+          '<button type="button" class="akun-mata" aria-label="Tampilkan password" aria-pressed="false">👁</button>' +
+        '</div>' +
+        (daftarMode ? '<p class="akun-bantu">Gunakan minimal 8 karakter.</p>' : "") +
         '<button type="submit" class="akun-kirim">' + (daftarMode ? "Daftar" : "Masuk") + '</button>' +
         '<div class="akun-pesan" id="akun-pesan" role="status" aria-live="polite"></div>' +
-      '</form>';
+      '</form>' +
+      '</div>';
+
+    const mata = isi.querySelector(".akun-mata");
+    mata.addEventListener("click", function () {
+      const kolom = isi.querySelector("#akun-sandi");
+      const lihat = kolom.type === "password";
+      kolom.type = lihat ? "text" : "password";
+      mata.setAttribute("aria-pressed", lihat ? "true" : "false");
+      mata.setAttribute("aria-label", lihat ? "Sembunyikan password" : "Tampilkan password");
+      mata.textContent = lihat ? "🙈" : "👁";
+      kolom.focus();
+    });
 
     isi.querySelectorAll(".akun-tab button").forEach(function (b) {
       b.addEventListener("click", function () { tampilanForm(b.dataset.mode); });
@@ -278,12 +319,21 @@
 
   function tampilanAkun() {
     isi.innerHTML =
-      '<h3 style="margin:0 0 8px">Akun Saya</h3>' +
-      '<div class="akun-info"><strong>Nama:</strong> <span id="ak-nama"></span><br>' +
-      '<strong>Email:</strong> <span id="ak-email"></span><br>' +
-      '<strong>Peran:</strong> <span id="ak-peran"></span></div>' +
+      '<div class="akun-kepala">' +
+        '<div class="akun-avatar" id="ak-avatar" aria-hidden="true"></div>' +
+        '<h3 class="akun-judul">Akun Saya</h3>' +
+      '</div>' +
+      '<div class="akun-badan">' +
+      '<div class="akun-info"><strong>Nama</strong> <span id="ak-nama"></span><br>' +
+      '<strong>Email</strong> <span id="ak-email"></span><br>' +
+      '<strong>Peran</strong> <span id="ak-peran" class="akun-lencana"></span></div>' +
       '<a class="akun-kirim" id="ak-penjual" href="penjual.html" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">Halaman Penjual</a>' +
-      '<button type="button" class="akun-kirim akun-keluar" id="ak-keluar">Keluar</button>';
+      (profil && profil.peran === 'admin'
+        ? '<a class="akun-kirim" id="ak-admin" href="admin.html" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;background:#6a3fb5;box-shadow:none">Panel Admin</a>'
+        : '') +
+      '<button type="button" class="akun-kirim akun-keluar" id="ak-keluar">Keluar</button>' +
+      '</div>';
+    isi.querySelector("#ak-avatar").textContent = (namaTampil().trim().charAt(0) || "?").toUpperCase();
     isi.querySelector("#ak-nama").textContent = (profil && profil.nama) || "-";
     isi.querySelector("#ak-email").textContent = (sesi && sesi.user && sesi.user.email) || "-";
     isi.querySelector("#ak-peran").textContent =
