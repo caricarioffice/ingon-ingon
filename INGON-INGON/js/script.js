@@ -1,5 +1,8 @@
 // ===================================================
-// INGON INGON - script.js (versi lengkap sampai Fase 9)
+// INGON INGON - script.js
+// Inti website: data cadangan, filter, keranjang, popup detail, slider.
+// Fase 22: produk dikelompokkan per toko; pesanan dikirim ke WhatsApp tokonya.
+// File ini dimuat PERTAMA. checkout.js dan lainnya bergantung padanya.
 // ===================================================
 
 // ===== 1. DATA PRODUK =====
@@ -30,8 +33,6 @@ const produk = [
   { id: 22, nama: "Pakan Ikan Cupang", kategori: "Makanan", jenis: "Ikan", harga: 15000, gambar: "images/pakan-ikan-cupang.jpg" },
   { id: 23, nama: "Pelet Kelinci 1 Kg", kategori: "Makanan", jenis: "Kelinci", harga: 40000, gambar: "images/pelet-kelinci.jpg" }
 ];
-
-
 
 // ===== 2. DATA DETAIL (kunci = id produk) =====
 // stok: 0 berarti tampil "Terjual"
@@ -93,7 +94,10 @@ const GAMBAR_CADANGAN = "data:image/svg+xml," + encodeURIComponent(
 );
 
 // ===== 3. PENGATURAN =====
-const NOMOR_WA = "6285784833537"; // GANTI dengan nomor WhatsApp Anda
+// Nomor WhatsApp toko utama (Ingon Ingon). Dipakai untuk produk milik toko utama
+// dan tombol WhatsApp melayang. Produk penjual lain memakai nomor tokonya sendiri.
+const NOMOR_WA = "6285784833537"; // nomor WhatsApp toko utama Ingon Ingon (awalan 62, tanpa + atau spasi)
+const TOKO_UTAMA = { nama: "Ingon Ingon", wa: NOMOR_WA };
 
 // ===== 4. MENGAMBIL ELEMEN DARI HTML =====
 const daftarProduk = document.getElementById("daftar-produk");
@@ -112,7 +116,7 @@ const overlay = document.getElementById("overlay");
 const isiKeranjang = document.getElementById("isi-keranjang");
 const totalHarga = document.getElementById("total-harga");
 const jumlahKeranjang = document.getElementById("jumlah-keranjang");
-const tombolPesan = document.getElementById("tombol-pesan");
+const tombolPesan = document.getElementById("tombol-pesan"); // perilakunya dipasang di checkout.js
 
 const modalDetail = document.getElementById("modal-detail");
 const isiDetail = document.getElementById("isi-detail");
@@ -121,8 +125,19 @@ const tutupDetail = document.getElementById("tutup-detail");
 const slides = document.querySelectorAll(".slide");
 const wadahTitik = document.getElementById("titik-slide");
 
-// ===== 5. VARIABEL & FUNGSI BANTU =====
+// ===== 5. FUNGSI BANTU =====
 let kategoriAktif = "Semua";
+// Ringkasan bintang per produk: { idProduk: { rata, jumlah } }. Diisi oleh ulasan.js.
+let ringkasanUlasan = {};
+let tokoAktif = null; // nomor WhatsApp toko yang sedang disaring (null = semua toko)
+
+// Mengamankan teks sebelum disisipkan ke HTML (nama, deskripsi, dan nama toko
+// kini bisa datang dari penjual, jadi tidak boleh dianggap kode).
+function esc(teks) {
+  return String(teks === null || teks === undefined ? "" : teks).replace(/[&<>"']/g, function (k) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[k];
+  });
+}
 
 function formatRupiah(angka) {
   return "Rp " + angka.toLocaleString("id-ID");
@@ -132,6 +147,11 @@ function cariProduk(id) {
   return produk.find(function (p) {
     return p.id === id;
   });
+}
+
+// Toko penjual produk. Produk tanpa data toko (data cadangan) milik toko utama.
+function tokoDari(p) {
+  return p.penjual && p.penjual.wa ? p.penjual : TOKO_UTAMA;
 }
 
 function stokHabis(p) {
@@ -166,18 +186,29 @@ function labelHtml(p) {
   return `<div class="label-wadah">${label}</div>`;
 }
 
+// Bintang kecil di kartu (kosong jika produk belum punya ulasan)
+function bintangKartuHtml(id) {
+  const r = ringkasanUlasan[id];
+  if (!r || !r.jumlah) return "";
+  return `<p class="bintang-kartu" style="font-size:13px;margin:0 0 4px;color:#555"><span style="color:#f5a623">★</span> ${esc(r.rata)} (${esc(r.jumlah)})</p>`;
+}
+
 // HTML satu kartu produk (dipakai daftar utama dan Terlaris)
 function kartuHtml(item) {
   const habis = stokHabis(item);
   return `
     <div class="kartu ${habis ? "terjual" : ""}">
       <div class="foto-kartu">
-        <img src="${item.gambar}" alt="${item.nama}" data-detail="${item.id}"
+        <img src="${esc(item.gambar)}" alt="${esc(item.nama)}" data-detail="${item.id}"
              onerror="this.onerror=null; this.src='${GAMBAR_CADANGAN}'">
         ${labelHtml(item)}
       </div>
-      <h3 data-detail="${item.id}">${item.nama}</h3>
-      <p class="kategori">${item.kategori} • ${item.jenis}</p>
+      <h3 data-detail="${item.id}">${esc(item.nama)}</h3>
+      <p class="kategori">${esc(item.kategori)} • ${esc(item.jenis)}</p>
+      <p class="toko-kartu" data-toko="${esc(tokoDari(item).wa)}" role="button" tabindex="0"
+         title="Lihat semua produk toko ini"
+         style="font-size:13px;color:#777;margin:2px 0 6px;cursor:pointer;text-decoration:underline">🏪 ${esc(tokoDari(item).nama)}</p>
+      ${bintangKartuHtml(item.id)}
       ${hargaHtml(item)}
       <button class="btn-detail" data-detail="${item.id}">Lihat Detail</button>
       <button data-id="${item.id}" ${habis ? "disabled" : ""}>
@@ -189,6 +220,12 @@ function kartuHtml(item) {
 
 // Menangani klik pada kartu (dipakai daftar utama dan Terlaris)
 function tanganiKlikKartu(e) {
+  // 0) Nama toko: tampilkan hanya produk toko itu
+  const elToko = e.target.closest("[data-toko]");
+  if (elToko) {
+    pilihToko(elToko.dataset.toko, true);
+    return;
+  }
   // 1) Tombol tambah ke keranjang
   const tombolTambah = e.target.closest("button[data-id]");
   if (tombolTambah) {
@@ -211,8 +248,10 @@ function tampilkanProduk() {
   const hasil = produk.filter(function (item) {
     const cocokKategori = kategoriAktif === "Semua" || item.kategori === kategoriAktif;
     const cocokJenis = jenisDipilih === "Semua" || item.jenis === jenisDipilih;
-    const cocokNama = item.nama.toLowerCase().includes(kataKunci);
-    return cocokKategori && cocokJenis && cocokNama;
+    const cocokNama = item.nama.toLowerCase().includes(kataKunci) ||
+      tokoDari(item).nama.toLowerCase().includes(kataKunci);
+    const cocokToko = tokoAktif === null || tokoDari(item).wa === tokoAktif;
+    return cocokKategori && cocokJenis && cocokNama && cocokToko;
   });
 
   if (urutan === "termurah") {
@@ -223,11 +262,9 @@ function tampilkanProduk() {
     hasil.sort(function (a, b) { return b.id - a.id; });
   }
 
-  daftarProduk.innerHTML = "";
-  hasil.forEach(function (item) {
-    daftarProduk.innerHTML += kartuHtml(item);
-  });
+  daftarProduk.innerHTML = hasil.map(kartuHtml).join("");
 
+  tampilkanBannerToko();
   infoJumlah.textContent = "Menampilkan " + hasil.length + " produk";
   pesanKosong.style.display = hasil.length === 0 ? "block" : "none";
 }
@@ -237,20 +274,70 @@ function tampilkanTerlaris() {
     return p.terlaris;
   }).slice(0, 4);
 
-  daftarTerlaris.innerHTML = "";
-  laris.forEach(function (item) {
-    daftarTerlaris.innerHTML += kartuHtml(item);
-  });
+  daftarTerlaris.innerHTML = laris.map(kartuHtml).join("");
 
   // Sembunyikan seluruh bagian jika belum ada produk terlaris
   daftarTerlaris.parentElement.style.display = laris.length === 0 ? "none" : "block";
 }
 
-tombolFilter.forEach(function (tombol) {
-  tombol.addEventListener("click", function () {
-    pilihKategori(tombol.dataset.kategori, false);
-  });
-});
+// ----- Saring per toko -----
+// Spanduk kecil di atas daftar produk: "Toko X • Lihat semua toko • Salin tautan"
+const bannerToko = document.createElement("div");
+bannerToko.id = "banner-toko";
+bannerToko.style.cssText = "display:none;max-width:1100px;margin:0 auto 16px;padding:10px 14px;background:#ffe0b8;border-radius:12px;text-align:left;align-items:center;gap:10px;flex-wrap:wrap";
+infoJumlah.parentNode.insertBefore(bannerToko, infoJumlah);
+
+function tampilkanBannerToko() {
+  if (tokoAktif === null) {
+    bannerToko.style.display = "none";
+    return;
+  }
+  const contoh = produk.find(function (p) { return tokoDari(p).wa === tokoAktif; });
+
+  const teks = document.createElement("strong");
+  teks.style.cssText = "flex:1;min-width:160px;color:#8a3f00";
+  teks.textContent = contoh ? "🏪 " + tokoDari(contoh).nama : "Toko tidak ditemukan atau belum punya produk";
+
+  const salin = document.createElement("button");
+  salin.type = "button";
+  salin.textContent = "Salin tautan toko";
+  salin.style.cssText = "background:#fff;color:#c75f00;border:2px solid #ff8c1a;padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer";
+  salin.addEventListener("click", function () { salinTautanToko(salin); });
+
+  const semua = document.createElement("button");
+  semua.type = "button";
+  semua.textContent = "Lihat semua toko";
+  semua.style.cssText = "background:#ff8c1a;color:#fff;border:none;padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer";
+  semua.addEventListener("click", function () { pilihToko(null, false); });
+
+  bannerToko.replaceChildren(teks, salin, semua);
+  bannerToko.style.display = "flex";
+}
+
+function salinTautanToko(tombol) {
+  const tautan = location.origin + location.pathname + "?toko=" + encodeURIComponent(tokoAktif);
+  const selesai = function () {
+    tombol.textContent = "✓ Tautan tersalin";
+    setTimeout(function () { tombol.textContent = "Salin tautan toko"; }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(tautan).then(selesai, function () { window.prompt("Salin tautan toko:", tautan); });
+  } else {
+    window.prompt("Salin tautan toko:", tautan);
+  }
+}
+
+// Tampilkan hanya produk satu toko (wa = nomor toko), atau semua toko (wa = null)
+function pilihToko(wa, meluncur) {
+  tokoAktif = wa;
+  kolomCari.value = "";
+  if (pilihJenis.value !== "Semua") {
+    pilihJenis.value = "Semua";
+    pilihJenis.dispatchEvent(new Event("change")); // agar ikon jenis ikut menyesuaikan
+  }
+  tutupPopupDetail();
+  pilihKategori("Semua", meluncur);
+}
 
 // Mengatur kategori aktif. Jika meluncur = true, halaman scroll ke produk.
 function pilihKategori(nama, meluncur) {
@@ -264,6 +351,12 @@ function pilihKategori(nama, meluncur) {
   }
 }
 
+tombolFilter.forEach(function (tombol) {
+  tombol.addEventListener("click", function () {
+    pilihKategori(tombol.dataset.kategori, false);
+  });
+});
+
 // Ikon kategori cepat di bawah slider
 document.querySelectorAll(".item-kat").forEach(function (item) {
   item.addEventListener("click", function () {
@@ -276,14 +369,29 @@ pilihJenis.addEventListener("change", tampilkanProduk);
 pilihUrutan.addEventListener("change", tampilkanProduk);
 
 daftarProduk.addEventListener("click", tanganiKlikKartu);
+function tanganiEnterToko(e) {
+  if (e.key !== "Enter") return;
+  const el = e.target.closest("[data-toko]");
+  if (el) pilihToko(el.dataset.toko, true);
+}
+daftarProduk.addEventListener("keydown", tanganiEnterToko);
+daftarTerlaris.addEventListener("keydown", tanganiEnterToko);
 daftarTerlaris.addEventListener("click", tanganiKlikKartu);
 
 // ===== 7. KERANJANG =====
-let keranjang = JSON.parse(localStorage.getItem("keranjang-ingon")) || [];
+// Isi keranjang disimpan sebagai daftar { id, jumlah }.
+// Produk yang belum dikenal (misalnya data dari database belum selesai dimuat)
+// dibiarkan tersimpan; supabase-data.js membuangnya jika memang sudah tidak ada.
+function bacaKeranjang() {
+  try {
+    const data = JSON.parse(localStorage.getItem("keranjang-ingon"));
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    return [];
+  }
+}
 
-keranjang = keranjang.filter(function (c) {
-  return cariProduk(c.id);
-});
+let keranjang = bacaKeranjang();
 
 function simpanDanTampilkan() {
   localStorage.setItem("keranjang-ingon", JSON.stringify(keranjang));
@@ -323,37 +431,56 @@ function hapusItem(id) {
   simpanDanTampilkan();
 }
 
+// Mengelompokkan isi keranjang per toko (kunci: nomor WhatsApp toko).
+// Hasil: [{ nama, wa, baris: [{ p, jumlah, subtotal }], total }]
+function kelompokPerToko() {
+  const peta = new Map();
+  keranjang.forEach(function (c) {
+    const p = cariProduk(c.id);
+    if (!p) return; // produk belum dikenal: dilewati
+    const toko = tokoDari(p);
+    if (!peta.has(toko.wa)) {
+      peta.set(toko.wa, { nama: toko.nama, wa: toko.wa, baris: [], total: 0 });
+    }
+    const grup = peta.get(toko.wa);
+    const subtotal = p.harga * c.jumlah;
+    grup.baris.push({ p: p, jumlah: c.jumlah, subtotal: subtotal });
+    grup.total += subtotal;
+  });
+  return Array.from(peta.values());
+}
+
 function tampilkanKeranjang() {
+  const kelompok = kelompokPerToko();
   let total = 0;
   let jumlahSemua = 0;
 
-  if (keranjang.length === 0) {
+  if (kelompok.length === 0) {
     isiKeranjang.innerHTML = '<p class="keranjang-kosong">Keranjang masih kosong 🛒</p>';
   } else {
-    isiKeranjang.innerHTML = "";
-
-    keranjang.forEach(function (c) {
-      const p = cariProduk(c.id);
-      total += p.harga * c.jumlah;
-      jumlahSemua += c.jumlah;
-
-      isiKeranjang.innerHTML += `
-        <div class="item-keranjang">
-          <img src="${p.gambar}" alt="${p.nama}"
-               onerror="this.onerror=null; this.src='${GAMBAR_CADANGAN}'">
-          <div class="info-item">
-            <h4>${p.nama}</h4>
-            <p>${formatRupiah(p.harga)}</p>
-            <div class="atur-jumlah">
-              <button data-aksi="kurang" data-id="${p.id}">−</button>
-              <span>${c.jumlah}</span>
-              <button data-aksi="tambah" data-id="${p.id}">+</button>
-              <button data-aksi="hapus" data-id="${p.id}">🗑</button>
+    isiKeranjang.innerHTML = kelompok.map(function (g) {
+      total += g.total;
+      const baris = g.baris.map(function (b) {
+        jumlahSemua += b.jumlah;
+        return `
+          <div class="item-keranjang">
+            <img src="${esc(b.p.gambar)}" alt="${esc(b.p.nama)}"
+                 onerror="this.onerror=null; this.src='${GAMBAR_CADANGAN}'">
+            <div class="info-item">
+              <h4>${esc(b.p.nama)}</h4>
+              <p>${formatRupiah(b.p.harga)}</p>
+              <div class="atur-jumlah">
+                <button data-aksi="kurang" data-id="${b.p.id}">−</button>
+                <span>${b.jumlah}</span>
+                <button data-aksi="tambah" data-id="${b.p.id}">+</button>
+                <button data-aksi="hapus" data-id="${b.p.id}">🗑</button>
+              </div>
             </div>
           </div>
-        </div>
-      `;
-    });
+        `;
+      }).join("");
+      return `<p class="toko-keranjang" style="margin:14px 0 4px;font-weight:700;color:#c2600a">🏪 ${esc(g.nama)}</p>${baris}`;
+    }).join("");
   }
 
   totalHarga.textContent = formatRupiah(total);
@@ -376,37 +503,16 @@ overlay.addEventListener("click", tutupPanel);
 
 // Klik tombol + - 🗑 di dalam keranjang
 isiKeranjang.addEventListener("click", function (e) {
-  const aksi = e.target.dataset.aksi;
-  const id = Number(e.target.dataset.id);
+  const tombol = e.target.closest("button[data-aksi]");
+  if (!tombol) return;
+  const id = Number(tombol.dataset.id);
 
-  if (aksi === "tambah") ubahJumlah(id, 1);
-  if (aksi === "kurang") ubahJumlah(id, -1);
-  if (aksi === "hapus") hapusItem(id);
+  if (tombol.dataset.aksi === "tambah") ubahJumlah(id, 1);
+  if (tombol.dataset.aksi === "kurang") ubahJumlah(id, -1);
+  if (tombol.dataset.aksi === "hapus") hapusItem(id);
 });
 
-// Kirim pesanan ke WhatsApp
-tombolPesan.addEventListener("click", function () {
-  if (keranjang.length === 0) {
-    alert("Keranjang masih kosong. Pilih produk dulu ya 🐾");
-    return;
-  }
-
-  let pesan = "Halo Ingon Ingon, saya ingin memesan:\n\n";
-  let total = 0;
-
-  keranjang.forEach(function (c, urutan) {
-    const p = cariProduk(c.id);
-    const subtotal = p.harga * c.jumlah;
-    total += subtotal;
-    pesan += `${urutan + 1}. ${p.nama} x${c.jumlah} = ${formatRupiah(subtotal)}\n`;
-  });
-
-  pesan += `\nTotal: ${formatRupiah(total)}\n\n`;
-  pesan += "Nama:\nAlamat:\n\nTerima kasih!";
-
-  const link = `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`;
-  window.open(link, "_blank");
-});
+// Tombol "Lanjut ke Pemesanan" dipasang di checkout.js
 
 // ===== 8. POPUP DETAIL PRODUK =====
 function bukaDetail(id) {
@@ -420,9 +526,10 @@ function bukaDetail(id) {
   };
 
   const habis = d.stok <= 0;
+  const toko = tokoDari(p);
 
   const baris = d.info.map(function (x) {
-    return `<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`;
+    return `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`;
   }).join("");
 
   const terkait = produk.filter(function (t) {
@@ -433,14 +540,14 @@ function bukaDetail(id) {
   if (terkait.length > 0) {
     htmlTerkait = `
       <div class="terkait">
-        <h3>Lengkapi kebutuhan ${p.jenis}</h3>
+        <h3>Lengkapi kebutuhan ${esc(p.jenis)}</h3>
         <div class="daftar-terkait">
           ${terkait.map(function (t) {
             return `
               <div class="item-terkait" data-aksi="buka" data-id="${t.id}">
-                <img src="${t.gambar}" alt="${t.nama}"
+                <img src="${esc(t.gambar)}" alt="${esc(t.nama)}"
                      onerror="this.onerror=null; this.src='${GAMBAR_CADANGAN}'">
-                <p>${t.nama}</p>
+                <p>${esc(t.nama)}</p>
                 <p class="harga-kecil">${formatRupiah(t.harga)}</p>
               </div>
             `;
@@ -452,16 +559,19 @@ function bukaDetail(id) {
 
   isiDetail.innerHTML = `
     <div class="detail-grid">
-      <img class="detail-foto" src="${p.gambar}" alt="${p.nama}"
+      <img class="detail-foto" src="${esc(p.gambar)}" alt="${esc(p.nama)}"
            onerror="this.onerror=null; this.src='${GAMBAR_CADANGAN}'">
       <div class="detail-info">
-        <p class="kategori">${p.kategori} • ${p.jenis}</p>
-        <h2>${p.nama}</h2>
+        <p class="kategori">${esc(p.kategori)} • ${esc(p.jenis)}</p>
+        <p class="toko-kartu" style="font-size:14px;color:#777;margin:2px 0 6px">🏪 Dijual oleh
+          <strong data-aksi="toko" data-wa="${esc(toko.wa)}" role="button" tabindex="0" title="Lihat semua produk toko ini"
+                  style="cursor:pointer;text-decoration:underline">${esc(toko.nama)}</strong></p>
+        <h2>${esc(p.nama)}</h2>
         ${hargaHtml(p)}
         <p class="stok ${habis ? "habis" : ""}">
           ${habis ? "Terjual" : "Stok: " + d.stok}
         </p>
-        <p class="deskripsi">${d.deskripsi}</p>
+        <p class="deskripsi">${esc(d.deskripsi)}</p>
         <table class="tabel-detail">${baris}</table>
         <div class="aksi-detail">
           <button class="btn-keranjang" data-aksi="keranjang" data-id="${p.id}"
@@ -472,14 +582,18 @@ function bukaDetail(id) {
             Tanya via WhatsApp
           </button>
         </div>
+        <button type="button" class="btn-lapor" data-aksi="lapor" data-id="${p.id}">🚩 Laporkan produk ini</button>
       </div>
     </div>
+    <div id="ulasan-wadah" data-id="${p.id}"></div>
     ${htmlTerkait}
   `;
 
   modalDetail.classList.add("tampil");
   modalDetail.scrollTop = 0;
   document.body.style.overflow = "hidden";
+  // Memberi tahu ulasan.js bahwa popup untuk produk ini sudah terbuka
+  document.dispatchEvent(new CustomEvent("ingon-detail-dibuka", { detail: { id: p.id } }));
 }
 
 function tutupPopupDetail() {
@@ -513,13 +627,19 @@ isiDetail.addEventListener("click", function (e) {
   }
 
   if (aksi === "tanya") {
+    // Pertanyaan dikirim ke toko yang menjual produk ini
     const p = cariProduk(id);
-    const pesan = `Halo Ingon Ingon, saya tertarik dengan ${p.nama} (${formatRupiah(p.harga)}). Apakah masih tersedia?`;
-    window.open(`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`, "_blank");
+    const toko = tokoDari(p);
+    const pesan = `Halo ${toko.nama}, saya melihat ${p.nama} (${formatRupiah(p.harga)}) di Ingon Ingon. Apakah masih tersedia?`;
+    window.open(`https://wa.me/${toko.wa}?text=${encodeURIComponent(pesan)}`, "_blank");
   }
 
   if (aksi === "buka") {
     bukaDetail(id);
+  }
+
+  if (aksi === "toko") {
+    pilihToko(el.dataset.wa, true);
   }
 });
 
@@ -556,6 +676,11 @@ function mulaiOtomatis() {
   }, 5000);
 }
 
+function mulaiSlider() {
+  tampilSlide(0);
+  mulaiOtomatis();
+}
+
 document.getElementById("slide-kiri").addEventListener("click", function () {
   tampilSlide(slideAktif - 1);
   mulaiOtomatis();
@@ -566,18 +691,25 @@ document.getElementById("slide-kanan").addEventListener("click", function () {
   mulaiOtomatis();
 });
 
-// ===== 10. WHATSAPP MELAYANG =====
+// ===== 10. WHATSAPP MELAYANG (menghubungi toko utama) =====
 document.getElementById("wa-melayang").href =
   "https://wa.me/" + NOMOR_WA + "?text=" +
   encodeURIComponent("Halo Ingon Ingon, saya ingin bertanya.");
 
 // ===== 11. JALANKAN PERTAMA KALI =====
+// Tautan toko seperti index.html?toko=6281234567890
+(function () {
+  const dariTautan = new URLSearchParams(location.search).get("toko");
+  if (dariTautan && /^[0-9]{8,20}$/.test(dariTautan)) {
+    tokoAktif = dariTautan;
+  }
+})();
 tampilkanProduk();
 tampilkanTerlaris();
 tampilkanKeranjang();
-tampSlideAwal();
+mulaiSlider();
 
-function tampSlideAwal() {
-  tampilSlide(0);
-  mulaiOtomatis();
+// Dibuka lewat tautan toko: langsung geser ke daftar produk
+if (tokoAktif !== null) {
+  document.getElementById("produk").scrollIntoView();
 }
