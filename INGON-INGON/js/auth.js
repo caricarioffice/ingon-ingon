@@ -1,5 +1,5 @@
 // ===================================================
-// INGON INGON - auth.js (Fase 19)
+// INGON INGON - auth.js (Fase 19 + login Google)
 // Tombol Masuk / Daftar / Keluar memakai Supabase Auth.
 // Dimuat SETELAH supabase-data.js (memakai SUPABASE_URL & SUPABASE_KEY dari sana).
 // Hanya memakai kunci publishable. Password tidak pernah disimpan di website.
@@ -126,6 +126,50 @@
     return { ok: true };
   }
 
+  // ----- Masuk dengan Google (lewat Supabase) -----
+  // Browser dikirim ke Supabase -> Google -> kembali ke halaman ini dengan
+  // token di bagian # alamat. Token itu dibaca sekali lalu dibersihkan.
+  function mulaiGoogle() {
+    const kembali = location.origin + location.pathname;
+    location.href = SUPABASE_URL + "/auth/v1/authorize?provider=google&redirect_to=" +
+      encodeURIComponent(kembali);
+  }
+
+  // Dipanggil sekali saat halaman dimuat. Mengembalikan:
+  //   { token: {...} }  jika baru kembali dari Google dengan sukses,
+  //   { galat: "..." }  jika Google/Supabase mengirim galat,
+  //   null              jika ini kunjungan biasa.
+  function bacaHasilGoogle() {
+    const mentah = (location.hash || "").replace(/^#/, "");
+    if (!mentah || (mentah.indexOf("access_token=") < 0 && mentah.indexOf("error") < 0)) return null;
+    const p = new URLSearchParams(mentah);
+    // Bersihkan alamat segera supaya token tidak tertinggal di riwayat browser.
+    try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+    if (p.get("access_token") && p.get("refresh_token")) {
+      return {
+        token: {
+          access_token: p.get("access_token"),
+          refresh_token: p.get("refresh_token"),
+          expires_in: Number(p.get("expires_in")) || 3600,
+          expires_at: Number(p.get("expires_at")) || undefined
+        }
+      };
+    }
+    if (p.get("error") || p.get("error_code")) {
+      return { galat: "Masuk dengan Google dibatalkan atau gagal. Silakan coba lagi." };
+    }
+    return null;
+  }
+
+  async function selesaikanGoogle(token) {
+    const r = await panggil("/auth/v1/user", "GET", null, token.access_token);
+    if (!r.ok || !r.data || !r.data.id) return { ok: false, pesan: "Masuk dengan Google gagal. Silakan coba lagi." };
+    token.user = r.data;
+    simpanSesi(token);
+    await ambilProfil();
+    return { ok: true };
+  }
+
   async function keluar() {
     // Keluar dulu di browser (langsung terasa), baru beri tahu server.
     const token = sesi ? sesi.access_token : null;
@@ -178,6 +222,10 @@
     ".akun-info{background:#faf6f1;border-radius:14px;padding:12px 16px;line-height:1.9;margin:0 0 4px;font-size:15px}",
     ".akun-info strong{color:#7a6a5a;font-weight:600;display:inline-block;min-width:54px}",
     ".akun-lencana{display:inline-block;background:#fff3e6;color:#c2600a;border-radius:999px;padding:2px 12px;font-weight:700;font-size:13px}",
+    ".akun-google{width:100%;margin-top:14px;padding:13px;border:1.5px solid #ddd3c8;border-radius:12px;background:#fff;color:#2b2b2b;font:inherit;font-size:16px;font-weight:700;cursor:pointer}",
+    ".akun-google:hover{background:#faf6f1}",
+    ".akun-atau{display:flex;align-items:center;gap:10px;margin:16px 0 0;color:#9a8a7a;font-size:13px}",
+    ".akun-atau::before,.akun-atau::after{content:'';flex:1;height:1px;background:#e6ddd3}",
     ".akun-keluar{background:#fff;color:#c62828;border:2px solid #e8b4b0;box-shadow:none}",
     ".akun-keluar:hover{background:#fdecea}",
     "@media(max-width:600px){.btn-akun .nama-akun{display:none}.btn-akun{padding:10px 12px}.akun-kepala{padding:22px 18px 18px}.akun-badan{padding:16px 18px 20px}}"
@@ -246,6 +294,8 @@
         '<button type="button" data-mode="masuk" class="' + (daftarMode ? "" : "aktif") + '">Masuk</button>' +
         '<button type="button" data-mode="daftar" class="' + (daftarMode ? "aktif" : "") + '">Daftar</button>' +
       '</div>' +
+      '<button type="button" class="akun-google" id="akun-google">Lanjutkan dengan Google</button>' +
+      '<div class="akun-atau">atau pakai email</div>' +
       '<form id="akun-form" novalidate>' +
         (daftarMode ? '<label for="akun-nama">Nama</label><input id="akun-nama" type="text" autocomplete="name" maxlength="60" placeholder="Nama Anda">' : "") +
         '<label for="akun-email">Email</label><input id="akun-email" type="email" autocomplete="email" inputmode="email" placeholder="contoh@email.com">' +
@@ -259,6 +309,8 @@
         '<div class="akun-pesan" id="akun-pesan" role="status" aria-live="polite"></div>' +
       '</form>' +
       '</div>';
+
+    isi.querySelector("#akun-google").addEventListener("click", mulaiGoogle);
 
     const mata = isi.querySelector(".akun-mata");
     mata.addEventListener("click", function () {
@@ -317,6 +369,11 @@
     if (pertama) pertama.focus();
   }
 
+  function tulisGalatForm(teks) {
+    const p = isi.querySelector("#akun-pesan");
+    if (p) { p.textContent = teks; p.className = "akun-pesan salah"; }
+  }
+
   function tampilanAkun() {
     isi.innerHTML =
       '<div class="akun-kepala">' +
@@ -351,11 +408,23 @@
 
   // ===== 4. MULAI: pulihkan sesi lama bila ada =====
   tampilkanTombol();
-  sesi = bacaSesi();
-  if (sesi) {
-    tokenSekarang().then(function (t) {
-      if (t) return ambilProfil();
-    }).then(function () { beritahu(); });
+  const dariGoogle = bacaHasilGoogle();
+  if (dariGoogle && dariGoogle.token) {
+    selesaikanGoogle(dariGoogle.token).then(function (h) {
+      beritahu();
+      if (h.ok) { tampilanAkun(); latar.classList.add("buka"); }
+      else { tampilanForm("masuk"); latar.classList.add("buka"); tulisGalatForm(h.pesan); }
+    });
+  } else {
+    sesi = bacaSesi();
+    if (sesi) {
+      tokenSekarang().then(function (t) {
+        if (t) return ambilProfil();
+      }).then(function () { beritahu(); });
+    }
+    if (dariGoogle && dariGoogle.galat) {
+      tampilanForm("masuk"); latar.classList.add("buka"); tulisGalatForm(dariGoogle.galat);
+    }
   }
 
   // Dipakai fase berikutnya (halaman penjual, admin)
