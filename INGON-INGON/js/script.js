@@ -88,7 +88,7 @@ const detailProduk = {
 // Gambar pengganti jika foto produk belum ada
 const GAMBAR_CADANGAN = "data:image/svg+xml," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">' +
-  '<rect width="100%" height="100%" fill="#ffe0b8"/>' +
+  '<rect width="100%" height="100%" fill="#dcebfc"/>' +
   '<text x="50%" y="50%" font-size="80" text-anchor="middle" dominant-baseline="middle">🐾</text>' +
   '</svg>'
 );
@@ -284,7 +284,7 @@ function tampilkanTerlaris() {
 // Spanduk kecil di atas daftar produk: "Toko X • Lihat semua toko • Salin tautan"
 const bannerToko = document.createElement("div");
 bannerToko.id = "banner-toko";
-bannerToko.style.cssText = "display:none;max-width:1100px;margin:0 auto 16px;padding:10px 14px;background:#ffe0b8;border-radius:12px;text-align:left;align-items:center;gap:10px;flex-wrap:wrap";
+bannerToko.style.cssText = "display:none;max-width:1100px;margin:0 auto 16px;padding:10px 14px;background:#dcebfc;border-radius:12px;text-align:left;align-items:center;gap:10px;flex-wrap:wrap";
 infoJumlah.parentNode.insertBefore(bannerToko, infoJumlah);
 
 function tampilkanBannerToko() {
@@ -295,19 +295,19 @@ function tampilkanBannerToko() {
   const contoh = produk.find(function (p) { return tokoDari(p).wa === tokoAktif; });
 
   const teks = document.createElement("strong");
-  teks.style.cssText = "flex:1;min-width:160px;color:#8a3f00";
+  teks.style.cssText = "flex:1;min-width:160px;color:#0f3f80";
   teks.textContent = contoh ? "🏪 " + tokoDari(contoh).nama : "Toko tidak ditemukan atau belum punya produk";
 
   const salin = document.createElement("button");
   salin.type = "button";
   salin.textContent = "Salin tautan toko";
-  salin.style.cssText = "background:#fff;color:#c75f00;border:2px solid #ff8c1a;padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer";
+  salin.style.cssText = "background:#fff;color:#1557a8;border:2px solid #1f7ae0;padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer";
   salin.addEventListener("click", function () { salinTautanToko(salin); });
 
   const semua = document.createElement("button");
   semua.type = "button";
   semua.textContent = "Lihat semua toko";
-  semua.style.cssText = "background:#ff8c1a;color:#fff;border:none;padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer";
+  semua.style.cssText = "background:#1f7ae0;color:#fff;border:none;padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer";
   semua.addEventListener("click", function () { pilihToko(null, false); });
 
   bannerToko.replaceChildren(teks, salin, semua);
@@ -479,7 +479,7 @@ function tampilkanKeranjang() {
           </div>
         `;
       }).join("");
-      return `<p class="toko-keranjang" style="margin:14px 0 4px;font-weight:700;color:#c2600a">🏪 ${esc(g.nama)}</p>${baris}`;
+      return `<p class="toko-keranjang" style="margin:14px 0 4px;font-weight:700;color:#1557a8">🏪 ${esc(g.nama)}</p>${baris}`;
     }).join("");
   }
 

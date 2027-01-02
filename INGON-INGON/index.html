@@ -4,20 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ingon Ingon - Toko Hewan Peliharaan</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+  <link rel="icon" type="image/png" href="images/logo-ikon.png">
+  <meta name="theme-color" content="#1f7ae0">
   <link rel="stylesheet" href="css/style.css">
   <meta name="description" content="Ingon Ingon, toko jual beli hewan peliharaan dan makanannya di Surabaya.">
 </head>
-<body>
+<body class="dengan-menu-bawah">
 
   <!-- ===== HEADER ===== -->
   <header>
-    <div class="logo">🐾 Ingon Ingon</div>
+    <a class="logo" href="#beranda">
+      <img src="images/logo-ikon.png" alt="">
+      <span>ingon-ingon</span>
+    </a>
+
+    <form class="cari-header" id="cari-header" role="search">
+      <input type="search" id="cari-header-input" placeholder="Cari produk..." aria-label="Cari produk" autocomplete="off">
+      <button type="submit" aria-label="Cari">🔍</button>
+    </form>
+
     <nav>
       <a href="#beranda">Beranda</a>
       <a href="#produk">Produk</a>
       <a href="#tentang">Tentang</a>
       <a href="#kontak">Kontak</a>
+      <a href="penjual.html" class="nav-jual">Jual Hewan</a>
       <button id="tombol-keranjang" class="tombol-keranjang">
         🛒 Keranjang (<span id="jumlah-keranjang">0</span>)
       </button>
@@ -145,6 +156,16 @@
     </div>
   </section>
 
+  <!-- ===== AJAKAN MENJADI PENJUAL ===== -->
+  <section class="ajak-jual">
+    <div>
+      <h2>Punya hewan atau perlengkapan untuk dijual?</h2>
+      <p>Daftar sebagai penjual di Ingon Ingon. Produkmu ditinjau admin dulu sebelum tayang, lalu pembeli menghubungimu langsung lewat WhatsApp.</p>
+      <a href="penjual.html" class="tombol">Jadi Penjual</a>
+      <a href="syarat-layanan.html" class="tombol garis">Baca Syarat Layanan</a>
+    </div>
+  </section>
+
   <!-- ===== TENTANG ===== -->
   <section id="tentang" class="tentang">
     <h2>Tentang Ingon Ingon</h2>
@@ -179,12 +200,40 @@
 
   <!-- ===== FOOTER ===== -->
   <footer id="kontak">
-    <p>📍 Surabaya, Jawa Timur</p>
-    <p>📱 <a href="https://wa.me/6285784833537" style="color:white;">WhatsApp: 0857-8483-3537</a></p>
-    <p><a href="penjual.html" style="color:white;">Jual hewan di Ingon Ingon</a></p>
-        <p><a href="kebijakan-privasi.html" style="color:white;">Kebijakan Privasi</a> · <a href="syarat-layanan.html" style="color:white;">Syarat Layanan</a></p>
-    <p>&copy; 2026 Ingon Ingon. Semua hak dilindungi.</p>
+    <div class="footer-isi">
+      <div>
+        <div class="footer-merek"><img src="images/logo-ikon.png" alt=""><span>ingon-ingon</span></div>
+        <p>Tempat jual beli hewan peliharaan, pakan, vitamin, dan aksesoris di Surabaya. Pesanan diselesaikan langsung lewat WhatsApp antara pembeli dan penjual.</p>
+      </div>
+      <div>
+        <h4>Jelajahi</h4>
+        <p><a href="#beranda">Beranda</a></p>
+        <p><a href="#produk">Produk</a></p>
+        <p><a href="#tentang">Tentang</a></p>
+        <p><a href="#lokasi">Lokasi Toko</a></p>
+      </div>
+      <div>
+        <h4>Bantuan</h4>
+        <p><a href="penjual.html">Jual hewan di Ingon Ingon</a></p>
+        <p><a href="syarat-layanan.html">Syarat Layanan</a></p>
+        <p><a href="kebijakan-privasi.html">Kebijakan Privasi</a></p>
+      </div>
+      <div>
+        <h4>Hubungi Kami</h4>
+        <p>📍 Surabaya, Jawa Timur</p>
+        <p>📱 <a href="https://wa.me/6285784833537">WhatsApp: 0857-8483-3537</a></p>
+      </div>
+    </div>
+    <div class="footer-bawah">&copy; 2026 Ingon Ingon. Semua hak dilindungi.</div>
   </footer>
+
+  <!-- ===== MENU BAWAH (tampil di HP) ===== -->
+  <div class="menu-bawah" id="menu-bawah">
+    <a href="#beranda"><span>🏠</span>Beranda</a>
+    <a href="#produk"><span>🛍️</span>Produk</a>
+    <a href="penjual.html" class="tengah"><span>＋</span>Jual</a>
+    <button type="button" id="menu-akun"><span>👤</span>Akun</button>
+  </div>
 
   <!-- ===== PANEL KERANJANG ===== -->
   <div id="overlay" class="overlay"></div>
@@ -270,5 +319,6 @@
   <script src="js/laporan.js"></script>
   <script src="js/ulasan.js"></script>
   <script src="js/lokasi.js"></script>
+  <script src="js/tema.js"></script>
 </body>
 </html>

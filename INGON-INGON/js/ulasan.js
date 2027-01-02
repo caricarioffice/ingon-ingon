@@ -14,22 +14,22 @@
   const gaya = document.createElement("style");
   gaya.textContent = [
     ".ulasan-kotak{margin-top:26px;border-top:1px solid #eee;padding-top:18px}",
-    ".ulasan-kotak h3{color:#c75f00;margin-bottom:8px}",
+    ".ulasan-kotak h3{color:#1557a8;margin-bottom:8px}",
     ".ulasan-item{padding:10px 0;border-bottom:1px solid #f1f1f1}",
     ".ulasan-item .u-atas{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}",
     ".ulasan-item .u-bintang{color:#f5a623;letter-spacing:1px}",
     ".ulasan-item .u-nama{font-weight:700}",
     ".ulasan-item .u-tanggal{font-size:12px;color:#999}",
     ".ulasan-item .u-isi{margin-top:3px;overflow-wrap:anywhere;white-space:pre-wrap}",
-    ".ulasan-form{margin-top:14px;background:#fffaf3;border:1px solid #ffe0b8;border-radius:12px;padding:14px}",
+    ".ulasan-form{margin-top:14px;background:#f4f8fe;border:1px solid #dcebfc;border-radius:12px;padding:14px}",
     ".ulasan-form .u-pilih{display:flex;gap:2px;margin-bottom:8px}",
     ".ulasan-form .u-pilih button{background:none;border:none;font-size:30px;line-height:1;color:#ccc;cursor:pointer;padding:0 2px}",
     ".ulasan-form .u-pilih button.nyala{color:#f5a623}",
-    ".ulasan-form textarea{width:100%;min-height:70px;padding:10px 12px;border:2px solid #ffc27a;border-radius:10px;font:inherit;font-size:15px;resize:vertical}",
+    ".ulasan-form textarea{width:100%;min-height:70px;padding:10px 12px;border:2px solid #a9cbf3;border-radius:10px;font:inherit;font-size:15px;resize:vertical}",
     ".ulasan-form .u-aksi{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}",
     ".ulasan-form .u-aksi button,.ulasan-masuk{padding:10px 16px;border:none;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}",
-    ".u-kirim{background:#ff8c1a;color:#fff}.u-hapus{background:#eee;color:#b71c1c}",
-    ".ulasan-masuk{background:#ff8c1a;color:#fff;margin-top:12px}",
+    ".u-kirim{background:#1f7ae0;color:#fff}.u-hapus{background:#eee;color:#b71c1c}",
+    ".ulasan-masuk{background:#1f7ae0;color:#fff;margin-top:12px}",
     ".ulasan-form button:disabled{opacity:.6;cursor:not-allowed}",
     ".u-pesan{margin-top:8px;font-size:14px;min-height:18px}.u-pesan.salah{color:#b71c1c}.u-pesan.baik{color:#1b5e20}"
   ].join("");

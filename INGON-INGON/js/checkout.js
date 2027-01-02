@@ -78,7 +78,7 @@ function isiRingkasan() {
 
   kelompok.forEach(function (g) {
     total += g.total;
-    html += `<p style="margin:10px 0 4px;font-weight:700;color:#c2600a">🏪 ${esc(g.nama)}</p>`;
+    html += `<p style="margin:10px 0 4px;font-weight:700;color:#1557a8">🏪 ${esc(g.nama)}</p>`;
     g.baris.forEach(function (b) {
       html += `
         <div class="baris">
