@@ -1,5 +1,5 @@
 // ===================================================
-// INGON INGON - auth.js (Fase 19 + login Google)
+// INGON INGON - auth.js (Fase 19 + login Google + lupa kata sandi)
 // Tombol Masuk / Daftar / Keluar memakai Supabase Auth.
 // Dimuat SETELAH supabase-data.js (memakai SUPABASE_URL & SUPABASE_KEY dari sana).
 // Hanya memakai kunci publishable. Password tidak pernah disimpan di website.
@@ -66,7 +66,8 @@
       signup_disabled: "Pendaftaran sedang ditutup.",
       over_request_rate_limit: "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
       over_email_send_rate_limit: "Terlalu banyak email terkirim. Coba lagi nanti.",
-      email_not_confirmed: "Email Anda belum dikonfirmasi. Cek kotak masuk email."
+      email_not_confirmed: "Email Anda belum dikonfirmasi. Cek kotak masuk email.",
+      same_password: "Password baru harus berbeda dari password lama."
     };
     if (peta[kode]) return peta[kode];
     if (r.status === 429) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
@@ -147,6 +148,7 @@
     try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
     if (p.get("access_token") && p.get("refresh_token")) {
       return {
+        pulihkan: p.get("type") === "recovery",
         token: {
           access_token: p.get("access_token"),
           refresh_token: p.get("refresh_token"),
@@ -156,6 +158,9 @@
       };
     }
     if (p.get("error") || p.get("error_code")) {
+      if (p.get("error_code") === "otp_expired") {
+        return { galat: "Tautan sudah kedaluwarsa atau sudah dipakai. Klik Lupa password untuk meminta tautan baru." };
+      }
       return { galat: "Masuk dengan Google dibatalkan atau gagal. Silakan coba lagi." };
     }
     return null;
@@ -167,6 +172,24 @@
     token.user = r.data;
     simpanSesi(token);
     await ambilProfil();
+    return { ok: true };
+  }
+
+  // ----- Lupa kata sandi -----
+  // Supabase mengirim email berisi tautan. Tautan itu membawa pengguna kembali ke
+  // halaman ini dengan #access_token=...&type=recovery (dibaca di bacaHasilGoogle).
+  async function kirimReset(email) {
+    const kembali = location.origin + location.pathname;
+    const r = await panggil("/auth/v1/recover?redirect_to=" + encodeURIComponent(kembali), "POST", { email: email });
+    if (!r.ok) return { ok: false, pesan: pesanError(r) };
+    return { ok: true };
+  }
+
+  async function gantiSandi(passwordBaru) {
+    const token = await tokenSekarang();
+    if (!token) return { ok: false, pesan: "Sesi habis. Minta tautan reset baru lewat Lupa password." };
+    const r = await panggil("/auth/v1/user", "PUT", { password: passwordBaru }, token);
+    if (!r.ok) return { ok: false, pesan: pesanError(r) };
     return { ok: true };
   }
 
@@ -226,6 +249,9 @@
     ".akun-google:hover{background:#faf6f1}",
     ".akun-atau{display:flex;align-items:center;gap:10px;margin:16px 0 0;color:#9a8a7a;font-size:13px}",
     ".akun-atau::before,.akun-atau::after{content:'';flex:1;height:1px;background:#e6ddd3}",
+    ".akun-lupa{display:block;margin:10px 0 0;padding:0;border:none;background:none;font:inherit;font-size:14px;font-weight:600;color:#c2600a;cursor:pointer;text-decoration:underline}",
+    ".akun-setuju{margin:16px 0 0;font-size:12px;line-height:1.5;color:#8a7a6a;text-align:center}",
+    ".akun-setuju a{color:#c2600a}",
     ".akun-keluar{background:#fff;color:#c62828;border:2px solid #e8b4b0;box-shadow:none}",
     ".akun-keluar:hover{background:#fdecea}",
     "@media(max-width:600px){.btn-akun .nama-akun{display:none}.btn-akun{padding:10px 12px}.akun-kepala{padding:22px 18px 18px}.akun-badan{padding:16px 18px 20px}}"
@@ -304,13 +330,20 @@
           '<input id="akun-sandi" type="password" autocomplete="' + (daftarMode ? "new-password" : "current-password") + '" placeholder="' + (daftarMode ? "Minimal 8 karakter" : "Password Anda") + '">' +
           '<button type="button" class="akun-mata" aria-label="Tampilkan password" aria-pressed="false">👁</button>' +
         '</div>' +
-        (daftarMode ? '<p class="akun-bantu">Gunakan minimal 8 karakter.</p>' : "") +
+        (daftarMode ? '<p class="akun-bantu">Gunakan minimal 8 karakter.</p>'
+                    : '<button type="button" class="akun-lupa" id="akun-lupa">Lupa password?</button>') +
         '<button type="submit" class="akun-kirim">' + (daftarMode ? "Daftar" : "Masuk") + '</button>' +
         '<div class="akun-pesan" id="akun-pesan" role="status" aria-live="polite"></div>' +
       '</form>' +
+      KALIMAT_SETUJU +
       '</div>';
 
     isi.querySelector("#akun-google").addEventListener("click", mulaiGoogle);
+    const lupa = isi.querySelector("#akun-lupa");
+    if (lupa) lupa.addEventListener("click", function () {
+      const e = isi.querySelector("#akun-email");
+      tampilanLupa(e ? e.value.trim() : "");
+    });
 
     const mata = isi.querySelector(".akun-mata");
     mata.addEventListener("click", function () {
@@ -369,6 +402,97 @@
     if (pertama) pertama.focus();
   }
 
+  const KALIMAT_SETUJU =
+    '<p class="akun-setuju">Dengan melanjutkan, Anda menyetujui ' +
+    '<a href="syarat-layanan.html" target="_blank" rel="noopener">Syarat Layanan</a> dan ' +
+    '<a href="kebijakan-privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p>';
+
+  function kepala(judul, sub) {
+    return '<div class="akun-kepala">' +
+      '<div class="akun-logo" aria-hidden="true">🐾</div>' +
+      '<h3 class="akun-judul">' + judul + '</h3>' +
+      '<p class="akun-sub">' + sub + '</p></div>';
+  }
+
+  function tampilanLupa(emailAwal) {
+    isi.innerHTML =
+      kepala("Lupa Password", "Masukkan email akun Anda. Kami kirim tautan untuk membuat password baru.") +
+      '<div class="akun-badan">' +
+      '<form id="akun-form-lupa" novalidate>' +
+        '<label for="akun-email">Email</label>' +
+        '<input id="akun-email" type="email" autocomplete="email" inputmode="email" placeholder="contoh@email.com">' +
+        '<button type="submit" class="akun-kirim">Kirim tautan reset</button>' +
+        '<div class="akun-pesan" id="akun-pesan" role="status" aria-live="polite"></div>' +
+      '</form>' +
+      '<button type="button" class="akun-lupa" id="akun-kembali">← Kembali ke Masuk</button>' +
+      '</div>';
+    const form = isi.querySelector("#akun-form-lupa");
+    const pesan = isi.querySelector("#akun-pesan");
+    const kirim = isi.querySelector(".akun-kirim");
+    const kolom = isi.querySelector("#akun-email");
+    kolom.value = emailAwal || "";
+    isi.querySelector("#akun-kembali").addEventListener("click", function () { tampilanForm("masuk"); });
+    function tulis(t, j) { pesan.textContent = t; pesan.className = "akun-pesan " + (j || ""); }
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const email = kolom.value.trim();
+      if (!email || email.indexOf("@") < 1) return tulis("Isi alamat email yang benar.", "salah");
+      kirim.disabled = true; tulis("Mohon tunggu...", "");
+      let h;
+      try { h = await kirimReset(email); }
+      catch (err) { h = { ok: false, pesan: "Tidak bisa terhubung. Periksa internet Anda." }; }
+      kirim.disabled = false;
+      if (!h.ok) return tulis(h.pesan, "salah");
+      tulis("Jika email itu terdaftar, tautan reset sudah dikirim. Cek kotak masuk dan folder spam.", "baik");
+    });
+    kolom.focus();
+  }
+
+  function tampilanSandiBaru() {
+    isi.innerHTML =
+      kepala("Password Baru", "Buat password baru untuk akun Anda.") +
+      '<div class="akun-badan">' +
+      '<form id="akun-form-baru" novalidate>' +
+        '<label for="akun-sandi">Password baru</label>' +
+        '<div class="akun-sandi-wrap">' +
+          '<input id="akun-sandi" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter">' +
+          '<button type="button" class="akun-mata" aria-label="Tampilkan password" aria-pressed="false">👁</button>' +
+        '</div>' +
+        '<label for="akun-sandi2">Ulangi password baru</label>' +
+        '<input id="akun-sandi2" type="password" autocomplete="new-password" placeholder="Ketik ulang">' +
+        '<button type="submit" class="akun-kirim">Simpan password</button>' +
+        '<div class="akun-pesan" id="akun-pesan" role="status" aria-live="polite"></div>' +
+      '</form></div>';
+    const form = isi.querySelector("#akun-form-baru");
+    const pesan = isi.querySelector("#akun-pesan");
+    const kirim = isi.querySelector(".akun-kirim");
+    const mata = isi.querySelector(".akun-mata");
+    mata.addEventListener("click", function () {
+      const k1 = isi.querySelector("#akun-sandi"), k2 = isi.querySelector("#akun-sandi2");
+      const lihat = k1.type === "password";
+      k1.type = k2.type = lihat ? "text" : "password";
+      mata.setAttribute("aria-pressed", lihat ? "true" : "false");
+      mata.textContent = lihat ? "🙈" : "👁";
+    });
+    function tulis(t, j) { pesan.textContent = t; pesan.className = "akun-pesan " + (j || ""); }
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const a = form.querySelector("#akun-sandi").value, b = form.querySelector("#akun-sandi2").value;
+      if (a.length < 8) return tulis("Password minimal 8 karakter.", "salah");
+      if (a !== b) return tulis("Kedua password tidak sama.", "salah");
+      kirim.disabled = true; tulis("Mohon tunggu...", "");
+      let h;
+      try { h = await gantiSandi(a); }
+      catch (err) { h = { ok: false, pesan: "Tidak bisa terhubung. Periksa internet Anda." }; }
+      kirim.disabled = false;
+      if (!h.ok) return tulis(h.pesan, "salah");
+      tulis("Password berhasil diganti.", "baik");
+      kirim.disabled = true;
+      setTimeout(tampilanAkun, 1200);
+    });
+    form.querySelector("#akun-sandi").focus();
+  }
+
   function tulisGalatForm(teks) {
     const p = isi.querySelector("#akun-pesan");
     if (p) { p.textContent = teks; p.className = "akun-pesan salah"; }
@@ -412,7 +536,8 @@
   if (dariGoogle && dariGoogle.token) {
     selesaikanGoogle(dariGoogle.token).then(function (h) {
       beritahu();
-      if (h.ok) { tampilanAkun(); latar.classList.add("buka"); }
+      if (h.ok && dariGoogle.pulihkan) { tampilanSandiBaru(); latar.classList.add("buka"); }
+      else if (h.ok) { tampilanAkun(); latar.classList.add("buka"); }
       else { tampilanForm("masuk"); latar.classList.add("buka"); tulisGalatForm(h.pesan); }
     });
   } else {
